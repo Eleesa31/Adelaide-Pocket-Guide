@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { FAQS_DATA } from '../data/faqs';
 import { FeedbackEntry } from '../types';
+import { trackEvent } from '../utils/analytics';
 
 const OWNER_EMAIL = 'eleesaanil2001@gmail.com';
 const GITHUB_ISSUES_URL = 'https://github.com/Eleesa31/Adelaide-Pocket-Guide/issues/new';
@@ -86,6 +87,11 @@ export const AboutContactView: React.FC = () => {
 
     setFeedbackLog((prev) => [newEntry, ...prev]);
     setLastSubmitted(newEntry);
+    trackEvent('generate_lead', {
+      form_name: 'student_feedback',
+      category: newEntry.category,
+      institution: newEntry.institution
+    });
     setFormName('');
     setFormEmail('');
     setFormMessage('');

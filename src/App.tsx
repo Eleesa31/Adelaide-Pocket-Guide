@@ -15,6 +15,7 @@ import { Activity, FoodSpot, LikedItem, OutingItem, PreMadeItinerary } from './t
 import { ACTIVITIES } from './data/activities';
 import { FOOD_PLACES } from './data/foodPlaces';
 import { CITY_EVENTS, CityEvent } from './data/cityEvents';
+import { trackEvent, trackPageView } from './utils/analytics';
 
 const VALID_TABS = ['home', 'explore', 'food', 'cafe-blog', 'plan', 'saved', 'essentials', 'about'];
 
@@ -28,12 +29,6 @@ const TAB_TITLES: Record<string, string> = {
   essentials: 'Student Essentials | Adelaide Pocket Guide',
   about: 'About & FAQs | Adelaide Pocket Guide'
 };
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
 
 export default function App() {
   const isFirstTabEffect = useRef(true);
@@ -71,13 +66,7 @@ export default function App() {
     const basePath = window.location.pathname.replace(/\/+$/, '');
     const pagePath = `${basePath}/${currentTab}`;
 
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'page_view', {
-        page_title: pageTitle,
-        page_path: pagePath,
-        page_location: `${window.location.origin}${pagePath}`
-      });
-    }
+    trackPageView(pageTitle, pagePath);
   }, [currentTab]);
 
   const [modalActivity, setModalActivity] = useState<Activity | null>(null);
@@ -183,6 +172,11 @@ export default function App() {
         savedAt: Date.now()
       };
       setLikedItems((prev) => [newLike, ...prev]);
+      trackEvent('save_place', {
+        item_type: 'activity',
+        item_id: activity.id,
+        item_name: activity.title
+      });
       showToast(`Saved "${activity.title}" to Saved Places!`);
     }
   };
@@ -206,6 +200,11 @@ export default function App() {
         savedAt: Date.now()
       };
       setLikedItems((prev) => [newLike, ...prev]);
+      trackEvent('save_place', {
+        item_type: 'food',
+        item_id: food.id,
+        item_name: food.name
+      });
       showToast(`Saved "${food.name}" to Saved Places!`);
     }
   };
@@ -241,6 +240,12 @@ export default function App() {
         transitType: activity.transitType
       };
       setPlannedItems(prev => [...prev, newItem]);
+      trackEvent('add_to_plan', {
+        item_type: 'activity',
+        item_id: activity.id,
+        item_name: activity.title,
+        value: activity.costValue
+      });
       showToast(`Added "${activity.title}" to Outing Plan!`);
     }
   };
@@ -263,6 +268,12 @@ export default function App() {
         transitType: 'tram_free'
       };
       setPlannedItems(prev => [...prev, newItem]);
+      trackEvent('add_to_plan', {
+        item_type: 'food',
+        item_id: food.id,
+        item_name: food.name,
+        value: food.estimatedMealCost
+      });
       showToast(`Added "${food.name}" to Outing Plan!`);
     }
   };
@@ -282,6 +293,11 @@ export default function App() {
 
   const handleAddCustomItem = (item: OutingItem) => {
     setPlannedItems(prev => [...prev, item]);
+    trackEvent('add_to_plan', {
+      item_type: 'custom',
+      item_name: item.title,
+      value: item.cost
+    });
     showToast(`Added custom item "${item.title}"`);
   };
 
@@ -303,6 +319,12 @@ export default function App() {
         transitType: 'tram_free'
       };
       setPlannedItems((prev) => [...prev, newItem]);
+      trackEvent('add_to_plan', {
+        item_type: 'event',
+        item_id: event.id,
+        item_name: event.title,
+        value: event.costValue
+      });
       showToast(`Added "${event.title}" to Outing Plan!`);
     }
   };
@@ -351,6 +373,12 @@ export default function App() {
     });
 
     setPlannedItems((prev) => [...prev, ...newItems]);
+    trackEvent('add_to_plan', {
+      item_type: 'itinerary',
+      item_id: itinerary.id,
+      item_name: itinerary.title,
+      value: itinerary.items.reduce((sum, item) => sum + (Number(item.cost) || 0), 0)
+    });
     showToast(`Added "${itinerary.title}" to your outing!`);
   };
 
@@ -454,7 +482,10 @@ export default function App() {
             onOpenActivity={setModalActivity}
             onFilterBudget={handleFilterBudgetFromHome}
             onSearch={handleSearchFromHome}
-            onOpenEventsModal={() => setEventsModalOpen(true)}
+            onOpenEventsModal={() => {
+              trackEvent('view_city_events', { source: 'home_spotlight' });
+              setEventsModalOpen(true);
+            }}
             plannedIds={plannedRefIds}
             onTogglePlanActivity={handleTogglePlanActivity}
             likedIds={likedIds}
@@ -576,7 +607,10 @@ export default function App() {
             </p>
             <button
               type="button"
-              onClick={() => setEventsModalOpen(true)}
+              onClick={() => {
+                trackEvent('view_city_events', { source: 'floating_popup' });
+                setEventsModalOpen(true);
+              }}
               className="w-full py-2 px-3 rounded-xl bg-[#0A868C] hover:bg-[#076E73] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>See Upcoming Events ({CITY_EVENTS.length})</span>
