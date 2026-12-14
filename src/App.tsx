@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Calendar, ArrowRight, X } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -18,7 +18,25 @@ import { CITY_EVENTS, CityEvent } from './data/cityEvents';
 
 const VALID_TABS = ['home', 'explore', 'food', 'cafe-blog', 'plan', 'saved', 'essentials', 'about'];
 
+const TAB_TITLES: Record<string, string> = {
+  home: 'Home | Adelaide Pocket Guide',
+  explore: 'Explore Adelaide | Adelaide Pocket Guide',
+  food: 'Food & Cafes | Adelaide Pocket Guide',
+  'cafe-blog': 'Study & Cat Cafes Blog | Adelaide Pocket Guide',
+  plan: 'Outing Cost Calculator | Adelaide Pocket Guide',
+  saved: 'Saved Places | Adelaide Pocket Guide',
+  essentials: 'Student Essentials | Adelaide Pocket Guide',
+  about: 'About & FAQs | Adelaide Pocket Guide'
+};
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 export default function App() {
+  const isFirstTabEffect = useRef(true);
   const [currentTab, setCurrentTab] = useState<string>(() => {
     const hash = window.location.hash.replace('#', '');
     return VALID_TABS.includes(hash) ? hash : 'home';
@@ -39,6 +57,26 @@ export default function App() {
     const targetHash = `#${currentTab}`;
     if (window.location.hash !== targetHash) {
       window.history.replaceState(null, '', targetHash);
+    }
+
+    const pageTitle = TAB_TITLES[currentTab] || 'Adelaide Pocket Guide';
+    document.title = pageTitle;
+
+    // Skip duplicating the initial home page_view already sent by Google Tag Manager
+    if (isFirstTabEffect.current) {
+      isFirstTabEffect.current = false;
+      if (currentTab === 'home') return;
+    }
+
+    const basePath = window.location.pathname.replace(/\/+$/, '');
+    const pagePath = `${basePath}/${currentTab}`;
+
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'page_view', {
+        page_title: pageTitle,
+        page_path: pagePath,
+        page_location: `${window.location.origin}${pagePath}`
+      });
     }
   }, [currentTab]);
 
