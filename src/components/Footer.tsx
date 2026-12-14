@@ -175,8 +175,17 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab }) => {
 
         </div>
 
+        {/* Academic Prototype Disclaimer */}
+        <div className="mt-10 pt-6 border-t border-[#87A09B]/20">
+          <div className="bg-[#0C1715]/90 border border-[#87A09B]/25 rounded-xl px-4 py-3 text-center">
+            <p className="text-xs text-stone-300 leading-relaxed max-w-4xl mx-auto">
+              This website is a student-created prototype developed for an academic assessment at Flinders University. The business, products and services presented are fictional and are not available for purchase or commercial engagement. This website is intended for educational purposes only.
+            </p>
+          </div>
+        </div>
+
         {/* Bottom Bar */}
-        <div className="mt-12 pt-6 border-t border-[#87A09B]/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+        <div className="mt-6 pt-5 border-t border-[#87A09B]/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
           <div className="flex items-center gap-1.5">
             <span>Built with care for international students living in South Australia</span>
             <Heart className="w-3.5 h-3.5 text-[#D0A18F] fill-[#D0A18F] inline" />
