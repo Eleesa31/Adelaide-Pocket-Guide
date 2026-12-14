@@ -460,7 +460,7 @@ export default function App() {
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#1A2E2C] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl border border-[#87A09B]/40 flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-24 right-6 z-50 bg-[#1A2E2C] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl border border-[#87A09B]/40 flex items-center gap-2 animate-bounce">
           <span className="w-2 h-2 rounded-full bg-[#0A868C]" />
           <span>{toastMessage}</span>
         </div>
@@ -573,7 +573,7 @@ export default function App() {
 
       {/* Floating Compact City Events Pop-Up Card (Home tab, dismissible) */}
       {currentTab === 'home' && !eventsBannerDismissed && !eventsModalOpen && (
-        <div className="fixed bottom-4 left-4 z-40 max-w-xs w-[calc(100%-2rem)] sm:w-80 bg-white border border-[#0A868C]/35 rounded-2xl shadow-xl overflow-hidden">
+        <div className="fixed bottom-4 left-4 z-40 max-w-xs w-[calc(100%-5.75rem)] sm:w-80 bg-white border border-[#0A868C]/35 rounded-2xl shadow-xl overflow-hidden">
           <div className="relative h-24 w-full bg-[#0A868C]">
             <img
               src={CITY_EVENTS[0].imageSrc}
